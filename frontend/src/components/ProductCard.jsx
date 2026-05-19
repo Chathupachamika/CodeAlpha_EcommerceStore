@@ -1,14 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ShoppingCart, Star, Heart } from 'lucide-react';
 import { useState } from 'react';
-import type { Product } from '../lib/database.types';
 import { useCart } from '../context/CartContext';
 
-interface Props {
-  product: Product;
-}
-
-export default function ProductCard({ product }: Props) {
+export default function ProductCard({ product }) {
   const { addItem, openCart } = useCart();
   const [wished, setWished] = useState(false);
   const [added, setAdded] = useState(false);
@@ -17,7 +12,7 @@ export default function ProductCard({ product }: Props) {
     ? Math.round(((product.compare_price - product.price) / product.compare_price) * 100)
     : 0;
 
-  function handleAddToCart(e: React.MouseEvent) {
+  function handleAddToCart(e) {
     e.preventDefault();
     addItem(product);
     openCart();

@@ -5,10 +5,10 @@ import { useCart } from '../context/CartContext';
 
 export default function CartSidebar() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, subtotal, itemCount } = useCart();
-  const sidebarRef = useRef<HTMLDivElement>(null);
+  const sidebarRef = useRef(null);
 
   useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
+    function handleKeyDown(e) {
       if (e.key === 'Escape') closeCart();
     }
     if (isOpen) document.addEventListener('keydown', handleKeyDown);
