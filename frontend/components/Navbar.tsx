@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingCart, Search, User, Menu, X, Package, LogOut, ChevronDown } from 'lucide-react';
-import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
+import { useCart } from '../src/context/CartContext';
+import { useAuth } from '../src/context/AuthContext';
 
 export default function Navbar() {
   const { itemCount, toggleCart } = useCart();

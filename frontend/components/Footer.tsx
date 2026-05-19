@@ -1,5 +1,14 @@
 import { Link } from 'react-router-dom';
-import { Package, Twitter, Instagram, Github, Mail, MapPin, Phone } from 'lucide-react';
+import { Package, MapPin, Phone, Mail } from 'lucide-react';
+import TwitterIcon from '../assets/twitter.svg';
+import InstagramIcon from '../assets/instagram.svg';
+import GithubIcon from '../assets/github.svg';
+
+const socialLinks = [
+  { name: 'Twitter', icon: TwitterIcon, url: 'https://twitter.com' },
+  { name: 'Instagram', icon: InstagramIcon, url: 'https://instagram.com' },
+  { name: 'Github', icon: GithubIcon, url: 'https://github.com' },
+];
 
 export default function Footer() {
   return (
@@ -18,9 +27,16 @@ export default function Footer() {
               Discover curated products crafted for modern lifestyles. Quality, style, and value in every item.
             </p>
             <div className="flex gap-3">
-              {[Twitter, Instagram, Github].map((Icon, i) => (
-                <a key={i} href="#" className="w-8 h-8 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-blue-600 transition-colors">
-                  <Icon size={15} />
+              {socialLinks.map((social) => (
+                <a 
+                  key={social.name} 
+                  href={social.url} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="w-8 h-8 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-blue-600 transition-colors"
+                  aria-label={social.name}
+                >
+                  <img src={social.icon} alt={social.name} className="w-4 h-4" />
                 </a>
               ))}
             </div>
@@ -65,7 +81,7 @@ export default function Footer() {
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-gray-500">
           <p>© {new Date().getFullYear()} NovaShop. All rights reserved.</p>
-          <p>Built with React, Supabase & Tailwind CSS</p>
+          <p>Built with React, MongoDB & Tailwind CSS</p>
         </div>
       </div>
     </footer>
