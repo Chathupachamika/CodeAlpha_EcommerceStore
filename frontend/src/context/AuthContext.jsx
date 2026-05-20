@@ -1,67 +1,54 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { apiFetch } from '../lib/api';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const savedUser = localStorage.getItem('user');
-    if (token && savedUser) {
+    async function loadUser() {
+      const token = localStorage.getItem('token');
+      if (!token) { setLoading(false); return; }
       try {
-        const parsed = JSON.parse(savedUser);
-        setUser(parsed);
-        setProfile(parsed);
+        const data = await apiFetch('/auth/me');
+        setUser(data);
       } catch {
         localStorage.removeItem('token');
-        localStorage.removeItem('user');
+      } finally {
+        setLoading(false);
       }
     }
-    setLoading(false);
+    loadUser();
   }, []);
 
-  async function signIn(email, password) {
-    const res = await fetch('http://localhost:5000/api/auth/login', {
+  async function signUp(name, email, password) {
+    const data = await apiFetch('/auth/register', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ name, email, password }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Login failed');
     localStorage.setItem('token', data.token);
-    localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
-    setProfile(data.user);
-    return data;
   }
 
-  async function signUp(fullName, email, password) {
-    const res = await fetch('http://localhost:5000/api/auth/register', {
+  async function signIn(email, password) {
+    const data = await apiFetch('/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ full_name: fullName, email, password }),
+      body: JSON.stringify({ email, password }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Registration failed');
     localStorage.setItem('token', data.token);
-    localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
-    setProfile(data.user);
-    return data;
   }
 
   async function signOut() {
+    try { await apiFetch('/auth/logout', { method: 'POST' }); } catch {}
     localStorage.removeItem('token');
-    localStorage.removeItem('user');
     setUser(null);
-    setProfile(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, loading, signUp, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

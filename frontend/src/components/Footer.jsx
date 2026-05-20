@@ -1,65 +1,50 @@
 import { Link } from 'react-router-dom';
 import { Package, Mail, MapPin, Phone } from 'lucide-react';
 
-import twitterIcon from '../assets/twitter.svg';
-import instagramIcon from '../assets/instagram.svg';
-import githubIcon from '../assets/github.svg';
-
-const socialLinks = [
-  { href: '#', icon: twitterIcon, label: 'Twitter' },
-  { href: '#', icon: instagramIcon, label: 'Instagram' },
-  { href: '#', icon: githubIcon, label: 'GitHub' },
-];
-
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-gray-300 mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+    <footer className="bg-gray-900 text-gray-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
-          <div className="space-y-4">
-            <Link to="/" className="flex items-center gap-2">
+          <div>
+            <Link to="/" className="flex items-center gap-2 mb-4">
               <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center">
                 <Package size={16} className="text-white" />
               </div>
-              <span className="text-lg font-bold text-white">Nova<span className="text-blue-400">Shop</span></span>
+              <span className="text-xl font-bold text-white tracking-tight">
+                Nova<span className="text-blue-400">Shop</span>
+              </span>
             </Link>
             <p className="text-sm text-gray-400 leading-relaxed">
-              Discover curated products crafted for modern lifestyles. Quality, style, and value in every item.
+              Premium products curated for modern lifestyles. Quality you can trust, delivered to your door.
             </p>
-            <div className="flex gap-3">
-              {socialLinks.map(({ href, icon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="w-8 h-8 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-blue-600 transition-colors"
-                >
-                  <img src={icon} alt={label} className="w-4 h-4 invert opacity-70" />
-                </a>
-              ))}
-            </div>
           </div>
 
-          {/* Shop */}
+          {/* Quick Links */}
           <div>
-            <h4 className="text-white font-semibold mb-4">Shop</h4>
-            <ul className="space-y-2 text-sm">
-              {[['All Products', '/products'], ['Electronics', '/products?category=electronics'], ['Fashion', '/products?category=fashion'], ['Home & Living', '/products?category=home-living'], ['Sports', '/products?category=sports']].map(([label, to]) => (
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">Quick Links</h3>
+            <ul className="space-y-2">
+              {[
+                { to: '/products', label: 'All Products' },
+                { to: '/products?featured=true', label: 'Featured' },
+                { to: '/orders', label: 'My Orders' },
+                { to: '/cart', label: 'Cart' },
+              ].map(({ to, label }) => (
                 <li key={to}>
-                  <Link to={to} className="text-gray-400 hover:text-white transition-colors">{label}</Link>
+                  <Link to={to} className="text-sm text-gray-400 hover:text-white transition-colors">{label}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Account */}
+          {/* Support */}
           <div>
-            <h4 className="text-white font-semibold mb-4">Account</h4>
-            <ul className="space-y-2 text-sm">
-              {[['Sign In', '/login'], ['Register', '/register'], ['My Orders', '/orders'], ['Shopping Cart', '/cart']].map(([label, to]) => (
-                <li key={to}>
-                  <Link to={to} className="text-gray-400 hover:text-white transition-colors">{label}</Link>
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">Support</h3>
+            <ul className="space-y-2">
+              {['Help Center', 'Shipping Info', 'Returns', 'Privacy Policy'].map((label) => (
+                <li key={label}>
+                  <a href="#" className="text-sm text-gray-400 hover:text-white transition-colors">{label}</a>
                 </li>
               ))}
             </ul>
@@ -67,20 +52,23 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="text-white font-semibold mb-4">Contact</h4>
-            <ul className="space-y-3 text-sm text-gray-400">
-              <li className="flex items-start gap-2"><MapPin size={14} className="mt-0.5 shrink-0 text-blue-400" /> 123 Nova Street, Tech City, CA 94102</li>
-              <li className="flex items-center gap-2"><Phone size={14} className="text-blue-400" /> +1 (555) 000-1234</li>
-              <li className="flex items-center gap-2"><Mail size={14} className="text-blue-400" /> hello@novashop.com</li>
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">Contact</h3>
+            <ul className="space-y-3">
+              <li className="flex items-center gap-2 text-sm text-gray-400">
+                <Mail size={14} className="shrink-0" /> support@novashop.com
+              </li>
+              <li className="flex items-center gap-2 text-sm text-gray-400">
+                <Phone size={14} className="shrink-0" /> +1 (555) 123-4567
+              </li>
+              <li className="flex items-start gap-2 text-sm text-gray-400">
+                <MapPin size={14} className="shrink-0 mt-0.5" /> 123 Commerce St, San Francisco, CA 94102
+              </li>
             </ul>
           </div>
         </div>
-      </div>
 
-      <div className="border-t border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-gray-500">
-          <p>© {new Date().getFullYear()} NovaShop. All rights reserved.</p>
-          <p>Built with React, MongoDB & Tailwind CSS</p>
+        <div className="mt-10 pt-8 border-t border-gray-800 text-center text-xs text-gray-500">
+          &copy; {new Date().getFullYear()} NovaShop. All rights reserved.
         </div>
       </div>
     </footer>

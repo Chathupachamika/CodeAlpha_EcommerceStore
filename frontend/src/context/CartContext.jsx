@@ -1,42 +1,45 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState([]);
-  const [isOpen, setIsOpen] = useState(false);
+  const [items, setItems] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cart');
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const openCart = useCallback(() => setIsOpen(true), []);
-  const closeCart = useCallback(() => setIsOpen(false), []);
-  const toggleCart = useCallback(() => setIsOpen(prev => !prev), []);
+  useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(items));
+  }, [items]);
 
-  function addItem(product) {
-    setItems(prev => {
-      const existing = prev.find(i => i.product.id === product.id);
+  function addItem(product, quantity = 1) {
+    setItems((prev) => {
+      const existing = prev.find((i) => i.product._id === product._id);
       if (existing) {
-        return prev.map(i =>
-          i.product.id === product.id
-            ? { ...i, quantity: Math.min(i.quantity + 1, product.stock) }
-            : i
+        return prev.map((i) =>
+          i.product._id === product._id
+            ? { ...i, quantity: i.quantity + quantity }
+            : i,
         );
       }
-      return [...prev, { product, quantity: 1 }];
+      return [...prev, { product, quantity }];
     });
+    setSidebarOpen(true);
   }
 
   function removeItem(productId) {
-    setItems(prev => prev.filter(i => i.product.id !== productId));
+    setItems((prev) => prev.filter((i) => i.product._id !== productId));
   }
 
   function updateQuantity(productId, quantity) {
-    if (quantity <= 0) {
-      removeItem(productId);
-      return;
-    }
-    setItems(prev =>
-      prev.map(i =>
-        i.product.id === productId ? { ...i, quantity } : i
-      )
+    if (quantity < 1) return removeItem(productId);
+    setItems((prev) =>
+      prev.map((i) =>
+        i.product._id === productId ? { ...i, quantity } : i,
+      ),
     );
   }
 
@@ -44,11 +47,20 @@ export function CartProvider({ children }) {
     setItems([]);
   }
 
-  const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
+  const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
+  const shippingCost = subtotal >= 50 ? 0 : 5.99;
+  const tax = subtotal * 0.08;
+  const total = subtotal + shippingCost + tax;
 
   return (
-    <CartContext.Provider value={{ items, isOpen, openCart, closeCart, toggleCart, addItem, removeItem, updateQuantity, clearCart, subtotal, itemCount }}>
+    <CartContext.Provider
+      value={{
+        items, addItem, removeItem, updateQuantity, clearCart,
+        itemCount, subtotal, shippingCost, tax, total,
+        sidebarOpen, setSidebarOpen,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );
